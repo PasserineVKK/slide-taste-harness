@@ -28,3 +28,6 @@ Mục tiêu: Học **ngữ pháp bố cục** (layout grammar) của slide mẫu
    - $N = 3$: 3 cột ngang hoặc 3 hàng dọc gọn.
    - $N = 4$: Lưới **2x2** hoặc **4 hàng ngang mảnh (compact stacked rows)** — giảm chiều cao mỗi card để vừa cả 4 thay vì giữ kích thước khổng lồ của mẫu 2 card.
    - $N \ge 5$: Chuyển sang bảng so sánh (Table) hoặc tách thành 2 slide.
+4. **Cấm thăng cấp phần tử ngang hàng (No Peer Promotion / No List Cannibalization):**
+   - Nếu dữ liệu đầu vào là một danh sách $N$ mục ngang hàng (ví dụ: 4 gạch đầu dòng cùng cấp) và **không có tiêu đề/tóm tắt đi kèm**, **CẤM TUYỆT ĐỐI** lấy mục số 1 phóng to lên làm `Title` rồi đẩy $N-1$ mục còn lại xuống làm body.
+   - Bắt buộc giữ nguyên vẹn cả $N$ mục ở cùng một cấp độ hình thái (cùng cỡ chữ, cùng kiểu card/bullet).

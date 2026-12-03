@@ -25,5 +25,11 @@ Biến dữ liệu phức tạp, nhiều nhiễu thành một câu chuyện ng�
    - Nếu có số liệu tổng quan: tách tối đa 3 chỉ số KPI Callout (giá trị ngắn + nhãn + delta nếu có).
    - Nếu dữ liệu quá dày cho 1 slide: chủ động chia thành nhiều slide trong mảng `slides[]` thay vì nhồi nhét.
    - Với `conference_pitch`, tính cả tiêu đề, nhãn và ô bảng trong giới hạn 36 từ hiển thị/slide. Ưu tiên một thông điệp chính và một hình/biểu đồ trọng tâm; chuyển chi tiết sang slide tiếp theo hoặc tài liệu kèm theo.
+
+### Xử lý trường hợp dữ liệu đầu vào thiếu Title / Summary
+Khi người dùng chỉ cung cấp danh sách $N$ ý ngang hàng mà không có tiêu đề:
+- **Ưu tiên 1 — Tổng hợp tiêu đề bao quát (Synthesize Umbrella Title):** Tự viết 1 `action_title` ngắn gọn, khách quan bao trùm **tất cả $N$ ý** (không thêm dữ kiện bịa đặt), đồng thời giữ nguyên đủ cả $N$ ý trong `blocks[]`.
+- **Ưu tiên 2 — Bố cục không tiêu đề (Titleless Equal Grid):** Nếu $N$ ý quá độc lập không thể gom thành 1 câu bao quát mà không làm sai lệch nghĩa, để `action_title: ""` (chỉ giữ `kicker` hoặc tên section nếu có) và trình bày cả $N$ ý ngang hàng trên toàn vùng nội dung.
+
 5. **Xuất kết quả:**
    Ghi file `workspace/output/content_plan.json` tuân thủ `schemas/content_plan.schema.json`.
