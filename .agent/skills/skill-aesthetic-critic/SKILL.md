@@ -23,6 +23,7 @@ Trả lời câu hỏi khắt khe: *"Nếu ghép slide này vào chung bộ vớ
      - `whitespace_ratio < min_whitespace` (`< 0.30` với `reading_deck`, `< 0.35` với `conference_pitch` trong `cohesion_metrics.json`) -> ghi thẳng vào `critical_violations`.
      - Dùng `ALL CAPS` quá số từ cho phép (`> 6` từ với `reading_deck`, `> 4` từ với `conference_pitch`) hoặc phân biệt dữ liệu chỉ bằng màu -> ghi thẳng vào `critical_violations`.
    - Với `strict_reference`: giữ nguyên tỷ lệ và mật độ từ `style_dna.json`; chỉ cảnh báo nếu tương phản chữ thường `< 3.0:1`, vẫn chặn tuyệt đối lỗi tràn lề hoặc đè chữ.
+   - **Peer-Item Demotion Violation (Lỗi chí mạng — `.agent/rules/02-layout-grammar.md` mục 6):** Phát hiện các mục dữ liệu cùng cấp bậc (ví dụ: `Group 1–4`, `Step 1–4`) bị trình bày bằng 2 kiểu hình thái khác nhau (một nửa nằm trong card, nửa còn lại bị nhồi thành đoạn văn thường) -> **FAIL bắt buộc** (ghi thẳng vào `critical_violations`), xuất `patch_ops.json` yêu cầu đổi sang bố cục $N$-card đồng nhất (`2x2` hoặc `4` hàng gọn).
 
 3. **Chấm điểm theo Rubric 100 điểm (4 trục x 25 điểm):**
    - **Typography & Mật độ chữ (25đ):** Đúng cặp font/tỷ lệ tương phản? Có bị nhồi chữ, vỡ dòng xấu, hay vi phạm cỡ chữ/tổng số từ theo `ux_mode` không?

@@ -14,3 +14,17 @@ Mục tiêu: Học **ngữ pháp bố cục** (layout grammar) của slide mẫu
    - Nếu slide mẫu tách khối bằng **khoảng trắng + đường kẻ mảnh (hairline dividers)** -> Cấm đóng khung tất cả mọi thứ vào các hộp bo góc đổ bóng (card soup).
    - Nếu slide mẫu dùng **Bento cards nền nhạt không viền** -> Giữ nhất quán bán kính bo góc (`border_radius_px`) và khoảng cách rãnh (`gutter_px`).
 5. **Cấm va chạm:** Không có hai phần tử nội dung nào được đè bounding box lên nhau trừ khi có khai báo rõ `z_index` và `overlay_intent` (ví dụ: chữ trắng trên ảnh đã có lớp phủ tối).
+
+## 6. Quy tắc Bình đẳng Phần tử Ngang hàng (Anti-Slot-Fitting Rule)
+
+1. **Học "Component", không học "Số lượng ô":**
+   - Từ slide mẫu, chỉ trích xuất hình thái của **1 đơn vị phần tử** (ví dụ: card nền trong suốt, viền mảnh `#3B7173`, bo góc `16px`, chữ trái to đậm + mô tả phải nhỏ gọn).
+   - **Số lượng card/block phải tuân theo số lượng mục trong `content_plan.json` ($N$)**, tuyệt đối KHÔNG ép theo số lượng block của slide mẫu.
+2. **Cấm giáng cấp phần tử ngang hàng (No Peer Demotion):**
+   - Nếu một nhóm dữ liệu có $N$ mục cùng cấp bậc (ví dụ: 4 nhóm `Group 1..4`, 3 bước, 5 tiêu chí), **TẤT CẢ $N$ mục bắt buộc phải dùng chung 1 kiểu component và kích thước tương đương nhau**.
+   - **Cấm tuyệt đối** việc đưa 2 mục đầu vào card lớn rồi nhồi các mục còn lại vào một đoạn text nhỏ/ghi chú ở góc khác.
+3. **Ma trận tự co giãn bố cục theo $N$ (Dynamic Cardinality Mapping):**
+   - $N = 2$: 2 card xếp dọc hoặc 2 cột ngang.
+   - $N = 3$: 3 cột ngang hoặc 3 hàng dọc gọn.
+   - $N = 4$: Lưới **2x2** hoặc **4 hàng ngang mảnh (compact stacked rows)** — giảm chiều cao mỗi card để vừa cả 4 thay vì giữ kích thước khổng lồ của mẫu 2 card.
+   - $N \ge 5$: Chuyển sang bảng so sánh (Table) hoặc tách thành 2 slide.
