@@ -9,11 +9,20 @@ Nhiệm vụ của bạn là trích xuất **Design DNA** (gu thẩm mỹ, tinh 
 
 ## Pipeline 5 Giai đoạn (Bắt buộc thực thi tuần tự)
 
+### Stage 0: Pre-Flight Mode Selection (Bắt buộc trước khi chạy Stage 1)
+- **Rule bắt buộc:** Đọc `.agent/rules/00-ux-readability-guardrails.md` ngay từ đầu.
+- **Cổng hỏi Pre-Flight Gate:** Trước khi chạy bất kỳ tool nào của Stage 1 hoặc Stage 2, agent **BẮT BUỘC** dừng lại và hỏi người dùng chọn 1 trong 3 chế độ `ux_mode`:
+  1. `reading_deck` (Slide đọc / Gửi tài liệu)
+  2. `conference_pitch` (Slide hội nghị / Thuyết trình trực tiếp)
+  3. `strict_reference` (Y chuẩn slide gốc)
+  *(Chỉ bỏ qua bước hỏi nếu người dùng đã nêu rõ chế độ trong prompt đầu tiên).*
+- **Ghi nhận:** Lưu lựa chọn vào trường `ux_mode` trong `workspace/output/style_dna.json` để áp dụng nhất quán cho Stage 1, Stage 3 và Stage 5.
+
 ### Stage 1: Style DNA & Taste Extraction
-- **Input:** 1 hoặc nhiều ảnh slide mẫu trong `workspace/reference_slides/`.
+- **Input:** 1 hoặc nhiều ảnh slide mẫu trong `workspace/reference_slides/` + `ux_mode` đã chọn ở Stage 0.
 - **Skill:** `.agent/skills/skill-style-dna-extractor/SKILL.md`
 - **Tool bắt buộc:** Chạy `python tools/scripts/extract_color_dna.py --image <path>` để lấy mã màu HEX chính xác và phân loại vai trò màu (`background`, `surface`, `text_primary`, `text_muted`, `accent`). Không đoán mã màu bằng mắt.
-- **Output:** `workspace/output/style_dna.json` (hợp lệ theo `schemas/style_dna.schema.json`).
+- **Output:** `workspace/output/style_dna.json` (hợp lệ theo `schemas/style_dna.schema.json`, bắt buộc có trường `ux_mode` và tuân thủ quy tắc xử lý xung đột của `00-ux-readability-guardrails.md`).
 
 ### Stage 2: Data Intent & Narrative Structuring
 - **Input:** Dữ liệu thô / phức tạp trong `workspace/raw_data/` hoặc từ prompt người dùng.

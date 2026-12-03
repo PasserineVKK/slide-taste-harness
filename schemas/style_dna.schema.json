@@ -11,6 +11,14 @@
     "data_taste"
   ],
   "properties": {
+    "ux_mode": {
+      "type": "string",
+      "enum": [
+        "reading_deck",
+        "conference_pitch",
+        "strict_reference"
+      ]
+    },
     "source_slides": {
       "type": "array",
       "items": {

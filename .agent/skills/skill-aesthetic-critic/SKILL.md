@@ -13,12 +13,22 @@ Trả lời câu hỏi khắt khe: *"Nếu ghép slide này vào chung bộ vớ
    ```bash
    python tools/scripts/deck_cohesion_metrics.py      --preview workspace/output/preview_v1.png      --style-dna workspace/output/style_dna.json      --out workspace/output/cohesion_metrics.json
    ```
-2. **Chấm điểm theo Rubric 100 điểm (4 trục x 25 điểm):**
-   - **Typography & Mật độ chữ (25đ):** Đúng cặp font/tỷ lệ tương phản? Có bị nhồi chữ, vỡ dòng xấu, hay cỡ chữ nhỏ hơn 12pt không?
-   - **Nhịp điệu bố cục & Khoảng trắng (25đ):** Có đạt tỷ lệ khoảng trắng mục tiêu trong `cohesion_metrics.json`? Các phần tử có thẳng trục lưới và không chạm mép an toàn không?
-   - **Màu sắc & Xử lý ảnh (25đ):** Đúng vai trò màu nền/chữ/nhấn? Màu nhấn có bị lạm dụng (> 15% diện tích) không? Ảnh có đúng kiểu bo góc/overlay/cắt không?
-   - **Tính mục đích của dữ liệu (25đ):** Action Title có nói rõ kết luận không? Biểu đồ/bảng có làm nổi bật đúng trọng tâm và đọc hiểu được trong 3 giây không?
+2. **Kiểm tra ngưỡng `ux_mode` theo Rule 00 (`.agent/rules/00-ux-readability-guardrails.md`):**
+   - Đọc `ux_mode` (`reading_deck` | `conference_pitch` | `strict_reference`) trong `workspace/output/style_dna.json`.
+   - Với `reading_deck` hoặc `conference_pitch`, kiểm tra toàn bộ ma trận ngưỡng ở mục 2 của `00-ux-readability-guardrails.md`:
+     - `contrast_ratio < 4.5` (normal text) hoặc `< 3.0` (large text / chart) -> ghi thẳng vào `critical_violations`.
+     - `word_count > max_words` (`> 120` với `reading_deck`, `> 36` với `conference_pitch`) -> ghi thẳng vào `critical_violations`.
+     - `font_size_pt < min_body_pt` (`< 12pt` với `reading_deck`, `< 18pt` với `conference_pitch`), hoặc `title_pt < min_title_pt` (`< 24pt` / `< 32pt`), hoặc `caption_pt < min_caption_pt` (`< 9.5pt` / `< 12pt`) -> ghi thẳng vào `critical_violations`.
+     - `whitespace_ratio < min_whitespace` (`< 0.30` với `reading_deck`, `< 0.35` với `conference_pitch` trong `cohesion_metrics.json`) -> ghi thẳng vào `critical_violations`.
+     - Dùng `ALL CAPS` quá số từ cho phép (`> 6` từ với `reading_deck`, `> 4` từ với `conference_pitch`) hoặc phân biệt dữ liệu chỉ bằng màu -> ghi thẳng vào `critical_violations`.
+   - Với `strict_reference`: giữ nguyên tỷ lệ và mật độ từ `style_dna.json`; chỉ cảnh báo nếu tương phản chữ thường `< 3.0:1`, vẫn chặn tuyệt đối lỗi tràn lề hoặc đè chữ.
 
-3. **Ra quyết định:**
+3. **Chấm điểm theo Rubric 100 điểm (4 trục x 25 điểm):**
+   - **Typography & Mật độ chữ (25đ):** Đúng cặp font/tỷ lệ tương phản? Có bị nhồi chữ, vỡ dòng xấu, hay vi phạm cỡ chữ/tổng số từ theo `ux_mode` không?
+   - **Nhịp điệu bố cục & Khoảng trắng (25đ):** Có đạt tỷ lệ khoảng trắng mục tiêu (và ngưỡng sàn của `ux_mode`) trong `cohesion_metrics.json`? Các phần tử có thẳng trục lưới và không chạm mép an toàn không?
+   - **Màu sắc & Xử lý ảnh (25đ):** Đúng vai trò màu nền/chữ/nhấn và tương phản WCAG? Màu nhấn có bị lạm dụng (> 15% diện tích) không? Ảnh có đúng kiểu bo góc/overlay/cắt không?
+   - **Tính mục đích của dữ liệu (25đ):** Action Title có nói rõ kết luận không? Biểu đồ/bảng có làm nổi bật đúng trọng tâm (không chỉ bằng màu) và đọc hiểu được trong 3 giây không?
+
+4. **Ra quyết định:**
    - **PASS:** Tổng điểm `>= 80` VÀ không có lỗi chí mạng (`critical_violations == []`). Dừng vòng lặp và bàn giao kết quả + link/file Canva.
-   - **PATCH (Tối đa 3 vòng):** Nếu tổng điểm `< 80` hoặc có lỗi chí mạng (tràn lề, đè chữ, sai màu nền), sinh file `workspace/output/patch_ops.json` tuân thủ `schemas/patch_ops.schema.json` chứa các thao tác sửa cục bộ (rút gọn text, tăng margin, đổi màu highlight, chỉnh vị trí) để quay lại cập nhật `slide_composition.json` và render lại.
+   - **PATCH (Tối đa 3 vòng):** Nếu tổng điểm `< 80` hoặc có lỗi chí mạng (tràn lề, đè chữ, sai màu nền, hoặc vi phạm ngưỡng `ux_mode`), sinh file `workspace/output/patch_ops.json` tuân thủ `schemas/patch_ops.schema.json` chứa các thao tác sửa cục bộ (rút gọn text, tăng margin, nâng cỡ chữ, chỉnh màu đạt contrast >= 4.5:1, chỉnh vị trí) để quay lại cập nhật `slide_composition.json` và render lại.
