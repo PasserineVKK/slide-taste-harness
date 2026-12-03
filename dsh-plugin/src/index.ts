@@ -351,4 +351,44 @@ export function apply(ctx: Context): void {
       },
     }),
   );
+
+  ctx.tools.register(
+    defineTool({
+      name: 'audit_conference_composition',
+      description:
+        'Check conference slides for readable type, 36-word limit, contrast, and safe margins before rendering.',
+      parameters: {
+        style_dna: {
+          type: 'string',
+          required: true,
+          description: 'Path to style_dna.json.',
+        },
+        composition: {
+          type: 'string',
+          required: true,
+          description: 'Path to slide_composition.json.',
+        },
+        out: {
+          type: 'string',
+          description: 'Optional audit JSON output path.',
+        },
+      },
+      output: {
+        schema: { type: 'json' },
+        render: renderJsonResult,
+      },
+      timeoutMs: 120_000,
+      isConcurrencySafe: (args) => args.out === undefined,
+      async execute(args, exec) {
+        const cliArgs = ['--style-dna', args.style_dna, '--composition', args.composition];
+        if (args.out) {
+          cliArgs.push('--out', args.out);
+        }
+        return (await runPythonScript('audit_conference_composition.py', cliArgs, {
+          projectRoot,
+          signal: exec.signal,
+        })) as JsonValue;
+      },
+    }),
+  );
 }

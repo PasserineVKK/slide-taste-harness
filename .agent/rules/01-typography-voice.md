@@ -8,6 +8,7 @@ Mục tiêu: Giữ đúng "chất giọng chữ" (typography voice) và tương 
 3. **Ngưỡng chữ tối thiểu (Floor Guardrail):**
    - Body text trên slide 16:9 tuyệt đối không nhỏ hơn `12pt`.
    - Footnote / Source / Axis label không nhỏ hơn `9.5pt`.
+   - Với `conference_pitch`, áp dụng ngưỡng cao hơn của Rule 00: title >= 32pt, section >= 24pt, body/table/KPI label >= 18pt, caption/source/axis >= 12pt, KPI số >= 28pt. Nếu không vừa, rút chữ hoặc chia slide.
 4. **Quy tắc xử lý tràn chữ (Anti-Shrink Rule):**
    - Bắt buộc kiểm tra độ vừa khung bằng `tools/scripts/measure_text_fit.py`.
    - Nếu text vượt quá 15% sức chứa khung, **CẤM** tự động thu nhỏ font dưới ngưỡng. Bắt buộc viết lại/rút gọn nội dung (distill copy) để giữ đúng nhịp thở và mật độ chữ của slide mẫu.

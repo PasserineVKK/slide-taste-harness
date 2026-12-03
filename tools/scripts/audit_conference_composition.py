@@ -46,12 +46,30 @@ def audit(style_dna, composition):
     colors = style_dna["colors"]
     margin_x = max(5.0, float(style_dna["layout_grammar"].get("margin_x_pct", 5)))
     margin_y = max(6.0, float(style_dna["layout_grammar"].get("margin_y_pct", 6)))
+    chrome = composition.get("deck_chrome", {})
+    chrome_enabled = chrome.get("enabled", True) if chrome else False
+    chrome_excluded = set(chrome.get("exclude_roles", ["cover", "section_divider", "closing"]))
 
     for slide in composition["slides"]:
         sid = slide["slide_id"]
         errors = []
         elements = slide.get("elements", [])
         text = " ".join(visible_text(el) for el in elements)
+        if chrome_enabled and slide.get("slide_role", "content") not in chrome_excluded:
+            chrome_text = " ".join(filter(None, (
+                slide.get("section_name") or chrome.get("header_text", ""),
+                chrome.get("footer_text", ""),
+                "01 / 01" if chrome.get("show_slide_number", True) else "",
+            )))
+            text += " " + chrome_text
+            chrome_size = float(chrome.get("font_size_pt", 12))
+            if chrome_size < 12:
+                errors.append(f"{sid}/deck_chrome: {chrome_size:g}pt < 12pt.")
+            chrome_color = colors.get("text_muted", colors["text_primary"])
+            bg = slide.get("background_hex", colors["background"])
+            contrast = wcag_contrast_ratio(hex_to_rgb(chrome_color), hex_to_rgb(bg))
+            if contrast < 4.5:
+                errors.append(f"{sid}/deck_chrome: contrast {contrast:.2f}:1 < 4.5:1.")
         word_count = len(re.findall(r"\S+", text))
         if word_count > WORD_LIMIT:
             errors.append(f"{sid}: {word_count} visible words exceed {WORD_LIMIT}.")
@@ -63,7 +81,7 @@ def audit(style_dna, composition):
             x, y, w, h = (float(el[key]) for key in ("x_pct", "y_pct", "w_pct", "h_pct"))
             if w <= 0 or h <= 0 or x + w > 100 or y + h > 100:
                 errors.append(f"{sid}/{eid}: element exceeds canvas or has zero size.")
-            if kind in ("text", "kpi_card", "table", "chart") and not st.get("full_bleed", False):
+            if kind in ("text", "kpi_card", "table", "chart"):
                 if x < margin_x or y < margin_y or x + w > 100 - margin_x or y + h > 100 - margin_y:
                     errors.append(f"{sid}/{eid}: content enters the {margin_x:g}% x {margin_y:g}% safe margin.")
 

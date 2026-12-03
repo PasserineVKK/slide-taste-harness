@@ -4,7 +4,7 @@ Bạn đang vận hành trong dự án **Slide Taste Harness**. Trước khi th�
 
 1. Đọc file điều phối trung tâm: `SYSTEM_PROMPT.md`
 2. Nạp toàn bộ 7 file quy tắc cứng trong `.agent/rules/` theo đúng thứ tự ưu tiên:
-   - `.agent/rules/00-ux-readability-guardrails.md` (BẮT BUỘC thực hiện Pre-Flight Gate chọn `ux_mode` trước Stage 1)
+   - `.agent/rules/00-ux-readability-guardrails.md` (mặc định `ux_mode=conference_pitch` nếu không có yêu cầu khác)
    - `.agent/rules/01-typography-voice.md`
    - `.agent/rules/02-layout-grammar.md`
    - `.agent/rules/03-image-direction.md`

@@ -25,4 +25,4 @@ description: Phân tích 1 hoặc nhiều slide mẫu để trích xuất Design
    - **Data Visualization Taste:** Xác định gu trình bày số liệu (nét mảnh hay đậm, ẩn trục/lưới hay không, kiểu highlight cột/hàng, kiểu typography cho số KPI lớn).
 
 3. **Xuất kết quả:**
-   Ghi file `workspace/output/style_dna.json` tuân thủ chặt chẽ `schemas/style_dna.schema.json`.
+   Ghi file `workspace/output/style_dna.json` tuân thủ chặt chẽ `schemas/style_dna.schema.json`. Nếu không có chế độ rõ ràng, đặt `ux_mode=conference_pitch`; điều chỉnh Design DNA của mẫu để `title_pt >= 32`, `body_pt >= 18`, `caption_pt >= 12`, `target_whitespace_ratio >= 0.35` và tương phản chữ/nền đủ ngưỡng Rule 00.

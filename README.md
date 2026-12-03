@@ -2,6 +2,8 @@
 
 Bộ harness giúp AI Agent (Claude Code, OpenAI Codex, Antigravity IDE / AGY, DeepSeek Harness) học **Design DNA** (gu thẩm mỹ, nhịp điệu bố cục, typography voice, cách xử lý ảnh và trình bày số liệu) từ 1 hoặc nhiều slide mẫu, sau đó tự sáng tạo bố cục mới cho nội dung phức tạp mà vẫn đạt độ đồng bộ phong cách **>= 80/100** khi đặt cạnh slide mẫu.
 
+**Mặc định trình chiếu hội nghị (`conference_pitch`):** title >= 32pt, body >= 18pt, chú thích >= 12pt, tối đa 36 từ và ít nhất 35% khoảng trắng mỗi slide. Có thể chọn `reading_deck` hoặc `strict_reference` khi cần. Stage 3 và Stage 5 chạy `audit_conference_composition.py` để chặn vi phạm trước khi bàn giao.
+
 ## Kiến trúc 5 giai đoạn
 
 1. **Style DNA & Taste Extraction** (`skill-style-dna-extractor` + `extract_color_dna.py`) -> `style_dna.json`

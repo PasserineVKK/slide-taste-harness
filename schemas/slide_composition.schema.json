@@ -61,7 +61,7 @@
           "type": "number",
           "minimum": 6,
           "maximum": 24,
-          "default": 9.5
+          "default": 12
         },
         "exclude_roles": {
           "type": "array",

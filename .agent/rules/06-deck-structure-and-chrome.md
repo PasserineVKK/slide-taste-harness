@@ -17,3 +17,4 @@ Mục tiêu: Đảm bảo cấu trúc toàn bộ deck mạch lạc (có Mục l�
 - **Quy tắc ẩn/hiện theo loại slide (`slide_role`):**
   - `cover`, `section_divider`, `closing`: mặc định **ẩn** Header, Footer và Số trang (trừ khi `style_dna.json` yêu cầu giữ).
   - `toc`, `content`: mặc định **hiển thị đầy đủ** theo `deck_chrome`.
+  - Với `conference_pitch`, `deck_chrome.font_size_pt >= 12`; chữ header/footer/số trang phải đạt tương phản >= 4.5:1 và được tính vào giới hạn 36 từ/slide.

@@ -86,7 +86,7 @@ def apply_deck_chrome(
     margin_x_pct = float(style_dna.get("layout_grammar", {}).get("margin_x_pct", 5.0))
     y_header_pct = float(chrome.get("y_header_pct", 3.0))
     y_footer_pct = float(chrome.get("y_footer_pct", 94.0))
-    font_size_pt = float(chrome.get("font_size_pt", 9.5))
+    font_size_pt = float(chrome.get("font_size_pt", 12 if style_dna.get("ux_mode") == "conference_pitch" else 9.5))
     font_name = typo.get("body_font", "Arial")
     color_hex = colors.get("text_muted", colors["text_primary"])
 

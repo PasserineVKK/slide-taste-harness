@@ -24,5 +24,6 @@ Biến dữ liệu phức tạp, nhiều nhiễu thành một câu chuyện ng�
    - Nếu cần bảng: rút gọn tối đa 5 cột x 6 hàng, chỉ định `highlight_row` hoặc `highlight_col`.
    - Nếu có số liệu tổng quan: tách tối đa 3 chỉ số KPI Callout (giá trị ngắn + nhãn + delta nếu có).
    - Nếu dữ liệu quá dày cho 1 slide: chủ động chia thành nhiều slide trong mảng `slides[]` thay vì nhồi nhét.
+   - Với `conference_pitch`, tính cả tiêu đề, nhãn và ô bảng trong giới hạn 36 từ hiển thị/slide. Ưu tiên một thông điệp chính và một hình/biểu đồ trọng tâm; chuyển chi tiết sang slide tiếp theo hoặc tài liệu kèm theo.
 5. **Xuất kết quả:**
    Ghi file `workspace/output/content_plan.json` tuân thủ `schemas/content_plan.schema.json`.

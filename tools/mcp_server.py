@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stdio MCP server wrapping the 6 Slide Taste Harness local Python tools (fallback for dsh-mcp-client)."""
+"""Stdio MCP server wrapping Slide Taste Harness local Python tools (fallback for dsh-mcp-client)."""
 
 from __future__ import annotations
 
@@ -151,6 +151,19 @@ def deck_cohesion_metrics(
     if out:
         args.extend(["--out", out])
     return _run_script("deck_cohesion_metrics.py", args)
+
+
+@mcp.tool()
+def audit_conference_composition(
+    style_dna: str,
+    composition: str,
+    out: str | None = None,
+) -> dict[str, Any]:
+    """Check conference slides for readable type, safe margins, contrast, and concise copy."""
+    args = ["--style-dna", style_dna, "--composition", composition]
+    if out:
+        args.extend(["--out", out])
+    return _run_script("audit_conference_composition.py", args)
 
 
 if __name__ == "__main__":

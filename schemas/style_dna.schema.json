@@ -3,6 +3,7 @@
   "title": "StyleDNA",
   "type": "object",
   "required": [
+    "ux_mode",
     "spirit",
     "colors",
     "typography",
@@ -124,22 +125,22 @@
         "title_pt": {
           "type": "number",
           "minimum": 20,
-          "maximum": 72
+          "maximum": 96
         },
         "section_pt": {
           "type": "number",
           "minimum": 14,
-          "maximum": 36
+          "maximum": 48
         },
         "body_pt": {
           "type": "number",
           "minimum": 12,
-          "maximum": 22
+          "maximum": 36
         },
         "caption_pt": {
           "type": "number",
           "minimum": 9.5,
-          "maximum": 14
+          "maximum": 24
         },
         "kpi_number_pt": {
           "type": "number",
@@ -204,7 +205,7 @@
         "target_whitespace_ratio": {
           "type": "number",
           "minimum": 0.25,
-          "maximum": 0.75
+          "maximum": 0.95
         },
         "margin_x_pct": {
           "type": "number",
@@ -295,5 +296,24 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"ux_mode": {"const": "conference_pitch"}}},
+      "then": {
+        "properties": {
+          "typography": {
+            "properties": {
+              "title_pt": {"minimum": 32},
+              "body_pt": {"minimum": 18},
+              "caption_pt": {"minimum": 12}
+            }
+          },
+          "layout_grammar": {
+            "properties": {"target_whitespace_ratio": {"minimum": 0.35}}
+          }
+        }
+      }
+    }
+  ]
 }

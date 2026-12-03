@@ -13,6 +13,7 @@ Trả lời câu hỏi khắt khe: *"Nếu ghép slide này vào chung bộ vớ
    ```bash
    python tools/scripts/deck_cohesion_metrics.py      --preview workspace/output/preview_v1.png      --style-dna workspace/output/style_dna.json      --out workspace/output/cohesion_metrics.json
    ```
+   Với `conference_pitch`, chạy thêm `python tools/scripts/audit_conference_composition.py --style-dna workspace/output/style_dna.json --composition workspace/output/slide_composition.json --out workspace/output/conference_audit.json`.
 2. **Kiểm tra ngưỡng `ux_mode` theo Rule 00 (`.agent/rules/00-ux-readability-guardrails.md`):**
    - Đọc `ux_mode` (`reading_deck` | `conference_pitch` | `strict_reference`) trong `workspace/output/style_dna.json`.
    - Với `reading_deck` hoặc `conference_pitch`, kiểm tra toàn bộ ma trận ngưỡng ở mục 2 của `00-ux-readability-guardrails.md`:
@@ -30,5 +31,6 @@ Trả lời câu hỏi khắt khe: *"Nếu ghép slide này vào chung bộ vớ
    - **Tính mục đích của dữ liệu (25đ):** Action Title có nói rõ kết luận không? Biểu đồ/bảng có làm nổi bật đúng trọng tâm (không chỉ bằng màu) và đọc hiểu được trong 3 giây không?
 
 4. **Ra quyết định:**
+   Đối chiếu từng ảnh preview với JSON và xem ở kích thước trình chiếu; kiểm tra chữ nằm trong ảnh/chart raster, tương phản cục bộ trên ảnh, chữ bị cắt sau import Canva và mức đọc được từ xa. Các mục này không được validator JSON xác nhận.
    - **PASS:** Tổng điểm `>= 80` VÀ không có lỗi chí mạng (`critical_violations == []`). Dừng vòng lặp và bàn giao kết quả + link/file Canva.
    - **PATCH (Tối đa 3 vòng):** Nếu tổng điểm `< 80` hoặc có lỗi chí mạng (tràn lề, đè chữ, sai màu nền, hoặc vi phạm ngưỡng `ux_mode`), sinh file `workspace/output/patch_ops.json` tuân thủ `schemas/patch_ops.schema.json` chứa các thao tác sửa cục bộ (rút gọn text, tăng margin, nâng cỡ chữ, chỉnh màu đạt contrast >= 4.5:1, chỉnh vị trí) để quay lại cập nhật `slide_composition.json` và render lại.

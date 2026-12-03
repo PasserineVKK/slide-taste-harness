@@ -1,8 +1,8 @@
 # Local Agent Build & Extension Guide
 
-Toàn bộ 6 tool cốt lõi trong `tools/scripts/` đã được viết sẵn bằng Python chuẩn. Local Agent (Claude Code / Codex / Antigravity) có thể chạy trực tiếp hoặc mở rộng thêm (ví dụ: thêm loại biểu đồ mới hoặc kết nối font hệ thống).
+Các tool cốt lõi trong `tools/scripts/` đã được viết sẵn bằng Python chuẩn. Local Agent (Claude Code / Codex / Antigravity) có thể chạy trực tiếp hoặc mở rộng thêm (ví dụ: thêm loại biểu đồ mới hoặc kết nối font hệ thống).
 
-## Danh sách 6 Local Tools & CLI Contract
+## Local Tools & CLI Contract
 
 ### 1. `extract_color_dna.py`
 Trích xuất bảng màu HEX chính xác và phân loại vai trò màu (`background`, `surface`, `text_primary`, `text_muted`, `accent`) bằng K-Means clustering.
@@ -41,7 +41,15 @@ python tools/scripts/build_styled_pptx.py   --style-dna workspace/output/style_d
 python tools/scripts/deck_cohesion_metrics.py   --preview workspace/output/preview_v1.png   --style-dna workspace/output/style_dna.json   --out workspace/output/cohesion_metrics.json
 ```
 
+### 7. `audit_conference_composition.py`
+Kiểm tra `conference_pitch` trên JSON trước khi render và sau mỗi vòng patch: giới hạn 36 từ hiển thị/slide, cỡ chữ theo vai trò, tương phản chữ/nền và lề an toàn. Trả mã thoát `1` nếu có lỗi chí mạng; Stage 4 phải dừng để sửa.
+```bash
+python tools/scripts/audit_conference_composition.py --style-dna workspace/output/style_dna.json --composition workspace/output/slide_composition.json --out workspace/output/conference_audit.json
+```
+Ảnh, biểu đồ raster và lỗi sau import Canva vẫn phải được kiểm tra trên preview.
+
 ## Hướng dẫn mở rộng cho Local Agent
+
 Nếu cần thêm loại biểu đồ mới (ví dụ: waterfall, scatter, slope chart), hãy bổ sung hàm vẽ tương ứng trong `render_styled_chart.py` và đảm bảo tuân thủ 3 nguyên tắc:
 1. Không vẽ khung `top`/`right` spines.
 2. Mọi chữ/nhãn đọc từ `style_dna["colors"]["text_primary"]` và `text_muted`.

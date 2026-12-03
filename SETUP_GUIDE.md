@@ -52,7 +52,7 @@ pip install --upgrade pip
 pip install -r tools/requirements.txt
 ```
 
-### Kiểm tra nhanh 6 Local Tools
+### Kiểm tra nhanh Local Tools
 ```bash
 python tools/scripts/measure_text_fit.py --text "Test typography fit" --font-size 28 --box-width-pct 80 --box-height-pct 12
 ```
@@ -133,4 +133,4 @@ Chạy `codex` tại thư mục `slide-taste-harness/` và hoàn tất đăng nh
 | :--- | :--- | :--- |
 | Lỗi thiếu font khi chạy `measure_text_fit.py` hoặc `build_styled_pptx.py` | Font của slide mẫu chưa cài trên máy local | Cài font tương ứng vào hệ thống hoặc khai báo `heading_fallback` / `body_fallback` trong `workspace/output/style_dna.json`. |
 | Canva MCP không import được `.pptx` từ đường dẫn local | `import-design-from-url` yêu cầu URL công khai | Dùng link tạm (Cloudflare Tunnel / S3 presigned) hoặc kéo thả trực tiếp `workspace/output/generated_deck.pptx` vào Canva rồi cung cấp `design_id` cho agent chạy Stage 5. |
-| Điểm Cohesion < 80 liên tục | Nội dung thô quá dày cho 1 slide | Yêu cầu `skill-data-storyteller` tách dữ liệu thành 2 slide thay vì ép cỡ chữ nhỏ hơn 12pt. |
+| Điểm Cohesion < 80 liên tục | Nội dung thô quá dày cho 1 slide | Tách dữ liệu thành nhiều slide; với `conference_pitch` không ép body nhỏ hơn 18pt. |

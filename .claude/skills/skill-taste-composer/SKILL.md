@@ -26,6 +26,7 @@ description: Sáng tạo bố cục mới phù hợp với content_plan.json nh�
    python tools/scripts/measure_text_fit.py --text "<content>" --font-size <pt> --box-width-pct <w> --box-height-pct <h>
    ```
    Nếu `fits == false` và `overflow_ratio > 0.15`, rút gọn text trong `slide_composition.json` và đo lại cho đến khi vừa đẹp.
+   Với `conference_pitch`, khai báo `style.text_role` (`title`, `section`, `body`, `caption`, `source`, `axis_label`, `kpi_value`) và `style.font_size_pt` cho từng text block; giữ title >= 32pt, section >= 24pt, body >= 18pt, caption/source/axis >= 12pt. Chạy `audit_conference_composition.py` sau khi xuất JSON và sửa mọi lỗi trước khi render.
 4. **Khóa thuộc tính Asset:**
    - Với mọi phần tử loại `chart`: đính kèm payload dữ liệu để `render_styled_chart.py` vẽ PNG độ phân giải cao.
    - Với mọi phần tử loại `image`: khai báo đường dẫn ảnh gốc và tỷ lệ khung để `style_image_asset.py` xử lý trước.
