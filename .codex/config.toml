@@ -1,0 +1,3 @@
+# OpenAI Codex CLI configuration for Slide Taste Harness
+[mcp_servers.canva]
+url = "https://mcp.canva.com/mcp"

@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ContentPlan",
+  "type": "object",
+  "required": [
+    "deck_objective",
+    "slides"
+  ],
+  "properties": {
+    "deck_objective": {
+      "type": "string"
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "slide_id",
+          "action_title",
+          "comparison_intent",
+          "blocks"
+        ],
+        "properties": {
+          "slide_id": {
+            "type": "string"
+          },
+          "kicker": {
+            "type": "string"
+          },
+          "action_title": {
+            "type": "string"
+          },
+          "subtitle_takeaway": {
+            "type": "string"
+          },
+          "comparison_intent": {
+            "type": "string",
+            "enum": [
+              "trend",
+              "comparison",
+              "composition",
+              "distribution",
+              "ranking",
+              "matrix_tradeoff",
+              "narrative_only"
+            ]
+          },
+          "footnote": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "block_id",
+                "type",
+                "priority"
+              ],
+              "properties": {
+                "block_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "kpi_group",
+                    "chart",
+                    "table",
+                    "bullets",
+                    "image",
+                    "callout"
+                  ]
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary",
+                    "supporting"
+                  ]
+                },
+                "payload": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

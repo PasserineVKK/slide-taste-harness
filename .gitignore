@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+dsh-plugin/dist/
+dsh-plugin/.turbo/
+
+# Giữ cấu trúc workspace nhưng bỏ qua file làm việc cá nhân
+workspace/output/*
+!workspace/output/.gitkeep
+workspace/reference_slides/*
+!workspace/reference_slides/.gitkeep
+workspace/raw_data/*
+!workspace/raw_data/.gitkeep

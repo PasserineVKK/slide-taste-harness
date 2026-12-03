@@ -1,0 +1,291 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StyleDNA",
+  "type": "object",
+  "required": [
+    "spirit",
+    "colors",
+    "typography",
+    "layout_grammar",
+    "image_direction",
+    "data_taste"
+  ],
+  "properties": {
+    "source_slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "spirit": {
+      "type": "object",
+      "required": [
+        "archetype",
+        "mood_keywords",
+        "anti_patterns"
+      ],
+      "properties": {
+        "archetype": {
+          "type": "string"
+        },
+        "mood_keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "anti_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": [
+        "background",
+        "surface",
+        "text_primary",
+        "text_muted",
+        "accent"
+      ],
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "text_primary": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "text_muted": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent_secondary": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "divider": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent_max_coverage_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "accent_usage_rule": {
+          "type": "string"
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": [
+        "heading_font",
+        "body_font",
+        "title_pt",
+        "body_pt",
+        "alignment_bias"
+      ],
+      "properties": {
+        "heading_font": {
+          "type": "string"
+        },
+        "heading_fallback": {
+          "type": "string"
+        },
+        "body_font": {
+          "type": "string"
+        },
+        "body_fallback": {
+          "type": "string"
+        },
+        "title_pt": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 72
+        },
+        "section_pt": {
+          "type": "number",
+          "minimum": 14,
+          "maximum": 36
+        },
+        "body_pt": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 22
+        },
+        "caption_pt": {
+          "type": "number",
+          "minimum": 9.5,
+          "maximum": 14
+        },
+        "kpi_number_pt": {
+          "type": "number",
+          "minimum": 28,
+          "maximum": 84
+        },
+        "title_casing": {
+          "type": "string",
+          "enum": [
+            "sentence",
+            "title",
+            "upper"
+          ]
+        },
+        "alignment_bias": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "mixed"
+          ]
+        },
+        "heading_bold": {
+          "type": "boolean"
+        }
+      }
+    },
+    "layout_grammar": {
+      "type": "object",
+      "required": [
+        "grid_style",
+        "grouping_style",
+        "target_whitespace_ratio",
+        "margin_x_pct",
+        "margin_y_pct"
+      ],
+      "properties": {
+        "grid_style": {
+          "type": "string",
+          "enum": [
+            "asymmetric_split",
+            "bento_grid",
+            "editorial_columns",
+            "minimal_canvas",
+            "structured_consulting"
+          ]
+        },
+        "grouping_style": {
+          "type": "string",
+          "enum": [
+            "whitespace_only",
+            "hairline_dividers",
+            "flat_cards",
+            "bordered_cards"
+          ]
+        },
+        "border_radius_px": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "target_whitespace_ratio": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 0.75
+        },
+        "margin_x_pct": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 15
+        },
+        "margin_y_pct": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 15
+        }
+      }
+    },
+    "image_direction": {
+      "type": "object",
+      "required": [
+        "style",
+        "border_radius_px",
+        "filter"
+      ],
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "full_bleed",
+            "framed_sharp",
+            "framed_rounded",
+            "editorial_cutout",
+            "masked_shape"
+          ]
+        },
+        "border_radius_px": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "filter": {
+          "type": "string",
+          "enum": [
+            "natural",
+            "desaturated",
+            "monochrome",
+            "dark_scrim",
+            "brand_tint"
+          ]
+        },
+        "overlay_opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.8
+        }
+      }
+    },
+    "data_taste": {
+      "type": "object",
+      "required": [
+        "chart_minimalism",
+        "show_gridlines",
+        "highlight_strategy"
+      ],
+      "properties": {
+        "chart_minimalism": {
+          "type": "string",
+          "enum": [
+            "ultra_clean",
+            "clean_labels",
+            "editorial_annotated"
+          ]
+        },
+        "show_gridlines": {
+          "type": "boolean"
+        },
+        "highlight_strategy": {
+          "type": "string",
+          "enum": [
+            "single_accent_rest_muted",
+            "gradient_emphasis",
+            "accent_callout_box"
+          ]
+        },
+        "table_style": {
+          "type": "string",
+          "enum": [
+            "horizontal_hairlines",
+            "minimal_striped",
+            "header_accent_bar"
+          ]
+        }
+      }
+    }
+  }
+}
