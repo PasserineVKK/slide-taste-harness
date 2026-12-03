@@ -11,11 +11,11 @@ Nhiệm vụ của bạn là trích xuất **Design DNA** (gu thẩm mỹ, tinh 
 
 ### Stage 0: Pre-Flight Mode Selection (Bắt buộc trước khi chạy Stage 1)
 - **Rule bắt buộc:** Đọc `.agent/rules/00-ux-readability-guardrails.md` ngay từ đầu.
-- **Cổng hỏi Pre-Flight Gate:** Trước khi chạy bất kỳ tool nào của Stage 1 hoặc Stage 2, agent **BẮT BUỘC** dừng lại và hỏi người dùng chọn 1 trong 3 chế độ `ux_mode`:
+- **Chế độ mặc định:** Nếu người dùng không chỉ định ngữ cảnh khác, dùng `conference_pitch` và tiếp tục pipeline. Chỉ hỏi khi yêu cầu thực sự mâu thuẫn hoặc chưa rõ là slide đọc hay slide chiếu. Các chế độ `ux_mode`:
   1. `reading_deck` (Slide đọc / Gửi tài liệu)
   2. `conference_pitch` (Slide hội nghị / Thuyết trình trực tiếp)
   3. `strict_reference` (Y chuẩn slide gốc)
-  *(Chỉ bỏ qua bước hỏi nếu người dùng đã nêu rõ chế độ trong prompt đầu tiên).*
+  Người dùng nêu "hội nghị", "thuyết trình trực tiếp" hoặc tương đương thì chọn `conference_pitch` ngay.
 - **Ghi nhận:** Lưu lựa chọn vào trường `ux_mode` trong `workspace/output/style_dna.json` để áp dụng nhất quán cho Stage 1, Stage 3 và Stage 5.
 
 ### Stage 1: Style DNA & Taste Extraction
@@ -27,14 +27,16 @@ Nhiệm vụ của bạn là trích xuất **Design DNA** (gu thẩm mỹ, tinh 
 ### Stage 2: Data Intent & Narrative Structuring
 - **Input:** Dữ liệu thô / phức tạp trong `workspace/raw_data/` hoặc từ prompt người dùng.
 - **Skill:** `.agent/skills/skill-data-storyteller/SKILL.md`
-- **Quy tắc chống dữ liệu vô định hướng:** Mọi bảng biểu, biểu đồ, hoặc nhóm KPI đều phải có đúng **1 Takeaway (Action Title)** và **1 Comparison Intent** rõ ràng trước khi chọn hình thức biểu diễn.
+- **Quy tắc chống dữ liệu vô định hướng & Auto-TOC:** Mọi bảng biểu, biểu đồ, hoặc nhóm KPI đều phải có đúng **1 Takeaway (Action Title)** và **1 Comparison Intent** rõ ràng trước khi chọn hình thức biểu diễn. Nếu deck có `>= 5` slide nội dung hoặc `>= 2` section, bắt buộc sinh thêm slide `slide_role: "toc"` ngay sau `cover` theo `.agent/rules/06-deck-structure-and-chrome.md`.
 - **Output:** `workspace/output/content_plan.json` (hợp lệ theo `schemas/content_plan.schema.json`).
 
 ### Stage 3: Taste-Aligned Composition
 - **Input:** `style_dna.json` + `content_plan.json`.
 - **Skill:** `.agent/skills/skill-taste-composer/SKILL.md`
 - **Tool bắt buộc:** Với mọi text block quan trọng (Title, Subtitle, Body, Callout, Table cell), chạy `python tools/scripts/measure_text_fit.py` để xác minh không vỡ dòng hay tràn khung. Nếu tràn > 15%, phải rút gọn text theo `01-typography-voice.md` thay vì ép cỡ chữ nhỏ dưới ngưỡng tối thiểu.
+- **Master Chrome Lock (`06-deck-structure-and-chrome.md`):** Tuyệt đối không vẽ thủ công header/footer/slide_number vào `elements[]` từng slide; khai báo tập trung tại `deck_chrome` ở root và gắn `slide_role` + `section_name` cho từng slide để `build_styled_pptx.py` tự động đóng dấu đồng bộ.
 - **Output:** `workspace/output/slide_composition.json` (hợp lệ theo `schemas/slide_composition.schema.json`).
+- **Cổng hội nghị:** Khi `ux_mode=conference_pitch`, mọi text block phải khai báo `style.text_role` và `style.font_size_pt`. Chạy `python tools/scripts/audit_conference_composition.py --style-dna workspace/output/style_dna.json --composition workspace/output/slide_composition.json --out workspace/output/conference_audit.json`; sửa mọi `critical_violations` trước Stage 4.
 
 ### Stage 4: Asset Synthesis & Canva MCP Execution
 Chuẩn bị asset đúng gu trước khi đẩy lên Canva:
@@ -55,5 +57,6 @@ Chọn chế độ thực thi theo `tools/canva_mcp_adapter.md`:
 - **Input:** `workspace/output/preview_vN.png` + `workspace/reference_slides/*` + `style_dna.json`.
 - **Skill:** `.agent/skills/skill-aesthetic-critic/SKILL.md`
 - **Tool bắt buộc:** Chạy `python tools/scripts/deck_cohesion_metrics.py` để đo định lượng tỷ lệ khoảng trắng, tỷ lệ màu nhấn và vi phạm lề an toàn.
+- Với `conference_pitch`, chạy lại `audit_conference_composition.py` sau mỗi patch và đối chiếu ảnh preview ở kích thước trình chiếu. Chữ nằm trong ảnh/biểu đồ raster và lỗi hiển thị sau import Canva phải kiểm tra trực quan vì audit JSON không đọc được các pixel chữ đó.
 - **Điều kiện dừng:** Tổng điểm **>= 80/100** VÀ không có lỗi nghiêm trọng (tràn lề, chữ đè nhau, sai vai trò màu, biểu đồ vô định hướng).
 - **Nếu < 80/100:** Xuất `workspace/output/patch_ops.json` (hợp lệ theo `schemas/patch_ops.schema.json`), áp dụng sửa cục bộ vào `slide_composition.json`, dựng lại và kiểm tra lại (tối đa 3 lần).

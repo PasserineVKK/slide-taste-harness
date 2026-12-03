@@ -25,6 +25,20 @@
           "slide_id": {
             "type": "string"
           },
+          "slide_role": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "toc",
+              "section_divider",
+              "content",
+              "closing"
+            ],
+            "default": "content"
+          },
+          "section_name": {
+            "type": "string"
+          },
           "kicker": {
             "type": "string"
           },

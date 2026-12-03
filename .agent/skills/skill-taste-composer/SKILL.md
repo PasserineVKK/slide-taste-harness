@@ -14,16 +14,19 @@ description: Sáng tạo bố cục mới phù hợp với content_plan.json nh�
    - Bảng so sánh + Kết luận -> `header_takeaway_full_table`
    - 3-4 ý chiến lược -> `editorial_columns` hoặc `bento_grid` (tùy `layout_grammar.grouping_style` trong `style_dna.json`)
    - Storytelling + Ảnh -> `asymmetric_image_text` (tôn trọng `image_direction.style`)
-2. **Định tọa độ chuẩn hóa (Canvas 16:9: 100 x 100 đơn vị %):**
-   - Tôn trọng lề an toàn (`margin_x >= 5`, `margin_y >= 6`).
+2. **Định tọa độ chuẩn hóa (Canvas 16:9: 100 x 100 đơn vị %) & Master Chrome (Rule 06):**
+   - Tôn trọng lề an toàn (`margin_x >= 5`, `margin_y >= 6`) và chừa trống dải Header (`y_pct: 2.5%–5.5%`) cùng dải Footer/Số trang (`y_pct: 93.5%–97.0%`).
+   - **Cấm tuyệt đối** thêm element `header`, `footer`, hoặc `slide_number` vào mảng `elements[]` từng slide; thay vào đó khai báo 1 lần tại `deck_chrome` ở root và gắn `slide_role` + `section_name` cho mỗi slide.
+   - Với trang `toc` (`slide_role: "toc"`), dùng đúng `layout_grammar`, cặp font, khoảng trắng và màu `accent` cho số thứ tự (`01`, `02`, `03`...) từ `style_dna.json`.
    - Toàn bộ phần tử căn theo hệ lưới 12 cột để tránh lệch trục.
-   - Duy trì khoảng trắng tối thiểu khớp `style_dna.json`.
+   - Duy trì khoảng trắng tối thiểu khớp `style_dna.json` và ngưỡng `ux_mode`.
 3. **Kiểm tra độ vừa chữ bắt buộc:**
    Với từng khối text chính, chạy:
    ```bash
    python tools/scripts/measure_text_fit.py --text "<content>" --font-size <pt> --box-width-pct <w> --box-height-pct <h>
    ```
    Nếu `fits == false` và `overflow_ratio > 0.15`, rút gọn text trong `slide_composition.json` và đo lại cho đến khi vừa đẹp.
+   Với `conference_pitch`, khai báo `style.text_role` (`title`, `section`, `body`, `caption`, `source`, `axis_label`, `kpi_value`) và `style.font_size_pt` cho từng text block; giữ title >= 32pt, section >= 24pt, body >= 18pt, caption/source/axis >= 12pt. Chạy `audit_conference_composition.py` sau khi xuất JSON và sửa mọi lỗi trước khi render.
 4. **Khóa thuộc tính Asset:**
    - Với mọi phần tử loại `chart`: đính kèm payload dữ liệu để `render_styled_chart.py` vẽ PNG độ phân giải cao.
    - Với mọi phần tử loại `image`: khai báo đường dẫn ảnh gốc và tỷ lệ khung để `style_image_asset.py` xử lý trước.

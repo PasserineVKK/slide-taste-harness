@@ -9,6 +9,7 @@ from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.enum.shapes import MSO_SHAPE
+from audit_conference_composition import audit
 
 
 ALIGN_MAP = {
@@ -27,7 +28,128 @@ def pct_to_in(pct: float, total_in: float):
     return Inches((pct / 100.0) * total_in)
 
 
+def _add_chrome_textbox(
+    slide,
+    text: str,
+    x_pct: float,
+    y_pct: float,
+    w_pct: float,
+    h_pct: float,
+    w_in: float,
+    h_in: float,
+    font_name: str,
+    font_size_pt: float,
+    color_hex: str,
+    align=PP_ALIGN.LEFT,
+):
+    tb = slide.shapes.add_textbox(
+        pct_to_in(x_pct, w_in),
+        pct_to_in(y_pct, h_in),
+        pct_to_in(w_pct, w_in),
+        pct_to_in(h_pct, h_in),
+    )
+    tf = tb.text_frame
+    tf.word_wrap = False
+    tf.margin_left = Inches(0)
+    tf.margin_right = Inches(0)
+    tf.margin_top = Inches(0)
+    tf.margin_bottom = Inches(0)
+    p = tf.paragraphs[0]
+    p.text = text
+    p.alignment = align
+    p.font.name = font_name
+    p.font.size = Pt(font_size_pt)
+    p.font.color.rgb = hex_rgb(color_hex)
+
+
+def apply_deck_chrome(
+    slide,
+    slide_spec: dict,
+    chrome: dict | None,
+    idx: int,
+    total: int,
+    style_dna: dict,
+    w_in: float,
+    h_in: float,
+):
+    """Stamp consistent master Header, Footer, and Slide Number across slides according to deck_chrome."""
+    if not chrome or not chrome.get("enabled", True):
+        return
+
+    slide_role = slide_spec.get("slide_role", "content")
+    exclude_roles = set(chrome.get("exclude_roles", ["cover", "section_divider", "closing"]))
+    if slide_role in exclude_roles:
+        return
+
+    colors = style_dna["colors"]
+    typo = style_dna["typography"]
+    margin_x_pct = float(style_dna.get("layout_grammar", {}).get("margin_x_pct", 5.0))
+    y_header_pct = float(chrome.get("y_header_pct", 3.0))
+    y_footer_pct = float(chrome.get("y_footer_pct", 94.0))
+    font_size_pt = float(chrome.get("font_size_pt", 9.5))
+    font_name = typo.get("body_font", "Arial")
+    color_hex = colors.get("text_muted", colors["text_primary"])
+
+    header_text = slide_spec.get("section_name") or chrome.get("header_text") or ""
+    if header_text:
+        _add_chrome_textbox(
+            slide,
+            str(header_text),
+            x_pct=margin_x_pct,
+            y_pct=y_header_pct,
+            w_pct=max(20.0, 100.0 - 2.0 * margin_x_pct),
+            h_pct=3.0,
+            w_in=w_in,
+            h_in=h_in,
+            font_name=font_name,
+            font_size_pt=font_size_pt,
+            color_hex=color_hex,
+            align=PP_ALIGN.LEFT,
+        )
+
+    footer_text = chrome.get("footer_text") or ""
+    if footer_text:
+        _add_chrome_textbox(
+            slide,
+            str(footer_text),
+            x_pct=margin_x_pct,
+            y_pct=y_footer_pct,
+            w_pct=max(20.0, 100.0 - 2.0 * margin_x_pct - 12.0),
+            h_pct=3.0,
+            w_in=w_in,
+            h_in=h_in,
+            font_name=font_name,
+            font_size_pt=font_size_pt,
+            color_hex=color_hex,
+            align=PP_ALIGN.LEFT,
+        )
+
+    if chrome.get("show_slide_number", True):
+        fmt = str(chrome.get("slide_number_format", "{current:02d} / {total:02d}"))
+        try:
+            page_str = fmt.format(current=idx, total=total)
+        except Exception:
+            page_str = f"{idx:02d} / {total:02d}"
+        _add_chrome_textbox(
+            slide,
+            page_str,
+            x_pct=max(0.0, 100.0 - margin_x_pct - 10.0),
+            y_pct=y_footer_pct,
+            w_pct=10.0,
+            h_pct=3.0,
+            w_in=w_in,
+            h_in=h_in,
+            font_name=font_name,
+            font_size_pt=font_size_pt,
+            color_hex=color_hex,
+            align=PP_ALIGN.RIGHT,
+        )
+
+
 def build_pptx(style_dna: dict, composition: dict, out_path: str):
+    conference_audit = audit(style_dna, composition)
+    if conference_audit["critical_violations"]:
+        raise ValueError("Conference slide audit failed:\n" + "\n".join(conference_audit["critical_violations"]))
     prs = Presentation()
     canvas = composition.get("canvas", {"width_in": 13.333, "height_in": 7.5})
     w_in = float(canvas.get("width_in", 13.333))
@@ -38,8 +160,11 @@ def build_pptx(style_dna: dict, composition: dict, out_path: str):
     blank_layout = prs.slide_layouts[6]
     colors = style_dna["colors"]
     typo = style_dna["typography"]
+    chrome = composition.get("deck_chrome")
+    slides_list = composition["slides"]
+    total_slides = len(slides_list)
 
-    for slide_spec in composition["slides"]:
+    for slide_idx, slide_spec in enumerate(slides_list, start=1):
         slide = prs.slides.add_slide(blank_layout)
         bg = slide.background
         fill = bg.fill
@@ -151,7 +276,7 @@ def build_pptx(style_dna: dict, composition: dict, out_path: str):
                         cell.fill.fore_color.rgb = hex_rgb(colors["surface"])
                         p = cell.text_frame.paragraphs[0]
                         p.font.name = typo["heading_font"]
-                        p.font.size = Pt(max(11.0, float(typo["body_pt"]) - 1))
+                        p.font.size = Pt(float(typo["body_pt"]))
                         p.font.bold = True
                         p.font.color.rgb = hex_rgb(colors["accent"] if c_idx == hi_col else colors["text_primary"])
 
@@ -167,6 +292,8 @@ def build_pptx(style_dna: dict, composition: dict, out_path: str):
                             p.font.size = Pt(float(typo["body_pt"]))
                             p.font.bold = is_hi
                             p.font.color.rgb = hex_rgb(colors["accent"] if is_hi else colors["text_primary"])
+
+        apply_deck_chrome(slide, slide_spec, chrome, slide_idx, total_slides, style_dna, w_in, h_in)
 
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     prs.save(out_path)

@@ -4,16 +4,18 @@ Mục tiêu: Đảm bảo slide không chỉ đúng gu thẩm mỹ mà còn đ�
 
 ---
 
-## 1. Cổng hỏi bắt buộc trước khi thực thi (MANDATORY PRE-FLIGHT GATE)
+## 1. Chọn ngữ cảnh trước khi thực thi
 
-Trước khi chạy Stage 1 (trích xuất Style DNA) hoặc Stage 2 (xử lý dữ liệu), agent **BẮT BUỘC** dừng lại và hỏi người dùng chọn 1 trong 3 chế độ sau (trừ khi người dùng đã nêu rõ chế độ trong prompt đầu tiên):
+Trước Stage 1/2, xác định ngữ cảnh từ yêu cầu. **Mặc định `conference_pitch`** khi người dùng không nêu chế độ. Nếu người dùng yêu cầu slide để đọc/gửi tài liệu thì chọn `reading_deck`; nếu yêu cầu bám sát nguyên bản bất kể khả năng đọc thì chọn `strict_reference`. Chỉ hỏi khi hai yêu cầu này xung đột rõ ràng.
 
-> **Trước khi bắt đầu, bạn muốn thiết kế bộ slide này theo chế độ nào?**
+> Các chế độ có thể chọn:
 > 1. **Slide đọc / Gửi tài liệu (`reading_deck`):** Ưu tiên độ đầy đủ thông tin, đọc rõ trên màn hình máy tính/PDF (Body >= 12pt, Title >= 24pt, tối đa 80–120 từ/slide, khoảng trắng >= 30%, tương phản >= 4.5:1).
 > 2. **Slide hội nghị / Thuyết trình trực tiếp (`conference_pitch`):** Ưu tiên quét nhanh trong 3 giây từ hàng ghế sau (Body >= 18pt, Title >= 32pt, tối đa 36 từ/slide, khoảng trắng >= 35%, tương phản >= 4.5:1).
 > 3. **Y chuẩn slide gốc (`strict_reference`):** Ưu tiên bám sát 100% tỷ lệ cỡ chữ, mật độ và phong cách thị giác của slide mẫu (chấp nhận cỡ chữ rất nhỏ, phóng đại cực đoan, hoặc mật độ chữ đặc thù nếu slide mẫu vốn như vậy).
 
 Lưu lựa chọn vào biến `ux_mode` (`reading_deck` | `conference_pitch` | `strict_reference`) trong `workspace/output/style_dna.json` (trường `ux_mode`).
+
+Với `conference_pitch`, ưu tiên **một kết luận chính mỗi slide**, câu ngắn đọc trong khoảng 3 giây, tối đa 36 từ hiển thị tính cả tiêu đề, nhãn KPI và ô bảng. Nếu nội dung nhiều, tách slide; phần giải thích chi tiết chuyển sang ghi chú diễn giả hoặc tài liệu kèm theo.
 
 ---
 
@@ -25,6 +27,7 @@ Agent bắt buộc áp dụng đúng cột ngưỡng tương ứng với `ux_mod
 | :--- | :--- | :--- | :--- |
 | **Body font tối thiểu** | `>= 12 pt` | `>= 18 pt` (lý tưởng `24 pt`) | Theo `style_dna.json` (không ép sàn) |
 | **Title font tối thiểu** | `>= 24 pt` | `>= 32 pt` | Theo `style_dna.json` |
+| **Section / KPI số** | Theo Style DNA | `>= 24 pt` / `>= 28 pt` | Theo `style_dna.json` |
 | **Footnote / Axis label** | `>= 9.5 pt` | `>= 12 pt` | Theo `style_dna.json` |
 | **Mật độ chữ tối đa / slide** | `<= 120 từ` (trừ bảng dữ liệu) | `<= 36 từ` (~6 dòng x 6 từ) | Bám sát mật độ của slide mẫu (`±20%`) |
 | **Khoảng trắng tối thiểu** | `>= 30%` diện tích canvas | `>= 35%` diện tích canvas | Theo `target_whitespace_ratio` của mẫu |
@@ -54,3 +57,4 @@ Agent bắt buộc áp dụng đúng cột ngưỡng tương ứng với `ux_mod
 - `word_count > max_words` -> **FAIL**, bắt buộc rút gọn text hoặc tách slide.
 - `font_size_pt < min_body_pt` -> **FAIL**, bắt buộc nâng cỡ chữ và rút gọn copy.
 - `whitespace_ratio < min_whitespace` -> **FAIL**, bắt buộc giảm bớt phần tử hoặc nới margin.
+- Với `conference_pitch`, chạy `audit_conference_composition.py` để chặn chữ thiếu `text_role`, font quá nhỏ, quá 36 từ, tương phản kém và phần tử vượt lề an toàn. Kiểm tra trực quan preview cuối vì chữ trong ảnh/biểu đồ raster và lỗi sau import không có trong JSON.
