@@ -9,11 +9,21 @@ description: Sáng tạo bố cục mới phù hợp với content_plan.json nh�
 Đóng vai Art Director: thiết kế bố cục mới cho nội dung mới, **không rập khuôn vị trí của slide mẫu**, nhưng đảm bảo độ thoáng, nhịp điệu, căn lề và phân cấp thị giác hoàn toàn đồng bộ với `style_dna.json`.
 
 ## Quy trình thực thi
-1. **Chọn Archetype bố cục theo nội dung & gu:**
-   - 1 Chart lớn + Insight -> `split_60_40` hoặc `top_title_hero_chart_bottom_kpis`
-   - Bảng so sánh + Kết luận -> `header_takeaway_full_table`
-   - 3-4 ý chiến lược -> `editorial_columns` hoặc `bento_grid` (tùy `layout_grammar.grouping_style` trong `style_dna.json`)
-   - Storytelling + Ảnh -> `asymmetric_image_text` (tôn trọng `image_direction.style`)
+1. **Định tuyến Bố cục theo Ngữ nghĩa & Giải trình bắt buộc (Rule 02 mục 7):**
+   - Dựa vào `comparison_intent` và `blocks[]` chính của từng slide trong `content_plan.json` để chọn `archetype_id` phù hợp từ `layout_catalog` trong `style_dna.json` (tuyệt đối **không** xoay vòng tuần tự theo thứ tự `ref_slide[i]`, và không dùng archetype có `forbidden_for` chứa loại dữ liệu của slide).
+   - Nếu `layout_catalog` thiếu archetype phù hợp (ví dụ dữ liệu là biểu đồ nhưng mẫu chỉ có Cover/Hypothesis/Table): tự tổng hợp bố cục mới (ví dụ `synthesized_chart_hero`) từ các thành phần nguyên tử của `style_dna.json`:
+     - 1 Chart lớn + Insight -> `split_60_40` / `synthesized_chart_hero` hoặc `top_title_hero_chart_bottom_kpis`
+     - Bảng so sánh + Kết luận -> `header_takeaway_full_table`
+     - 3-4 ý chiến lược -> `editorial_columns` hoặc `bento_grid` (tùy `layout_grammar.grouping_style` trong `style_dna.json`)
+     - Storytelling + Ảnh -> `asymmetric_image_text` (tôn trọng `image_direction.style`)
+   - **Bắt buộc giải trình trước khi sinh `elements[]`:** Mỗi slide trong `slide_composition.json` PHẢI khai báo trường `layout_selection_rationale`:
+     ```json
+     {
+       "slide_id": "slide_02",
+       "layout_archetype": "synthesized_chart_hero",
+       "layout_selection_rationale": "Dữ liệu là chuỗi xu hướng 6 quý (intent: trend). Bộ mẫu không có archetype cho chart nên tự dựng bố cục chart_hero theo style_dna, bỏ qua mẫu B (hypothesis) để tránh sai ngữ nghĩa."
+     }
+     ```
 2. **Định tọa độ chuẩn hóa (Canvas 16:9: 100 x 100 đơn vị %) & Master Chrome (Rule 06):**
    - Tôn trọng lề an toàn (`margin_x >= 5`, `margin_y >= 6`) và chừa trống dải Header (`y_pct: 2.5%–5.5%`) cùng dải Footer/Số trang (`y_pct: 93.5%–97.0%`).
    - **Cấm tuyệt đối** thêm element `header`, `footer`, hoặc `slide_number` vào mảng `elements[]` từng slide; thay vào đó khai báo 1 lần tại `deck_chrome` ở root và gắn `slide_role` + `section_name` cho mỗi slide.

@@ -91,6 +91,7 @@
         "required": [
           "slide_id",
           "layout_archetype",
+          "layout_selection_rationale",
           "background_hex",
           "elements"
         ],
@@ -114,6 +115,11 @@
           },
           "layout_archetype": {
             "type": "string"
+          },
+          "layout_selection_rationale": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Semantic justification for choosing or synthesizing this layout archetype before defining elements[]."
           },
           "background_hex": {
             "type": "string",

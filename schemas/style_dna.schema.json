@@ -8,6 +8,7 @@
     "colors",
     "typography",
     "layout_grammar",
+    "layout_catalog",
     "image_direction",
     "data_taste"
   ],
@@ -216,6 +217,40 @@
           "type": "number",
           "minimum": 5,
           "maximum": 15
+        }
+      }
+    },
+    "layout_catalog": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Unordered catalog of reference slide archetypes tagged by functional purpose rather than sequential slide index.",
+      "items": {
+        "type": "object",
+        "required": [
+          "archetype_id",
+          "functional_purpose",
+          "best_for",
+          "forbidden_for"
+        ],
+        "properties": {
+          "archetype_id": {
+            "type": "string"
+          },
+          "functional_purpose": {
+            "type": "string"
+          },
+          "best_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "forbidden_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
