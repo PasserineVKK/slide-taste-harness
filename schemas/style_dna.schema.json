@@ -9,7 +9,6 @@
     "typography",
     "layout_grammar",
     "layout_catalog",
-    "signature_motifs",
     "image_direction",
     "data_taste"
   ],
@@ -177,7 +176,8 @@
         "grouping_style",
         "target_whitespace_ratio",
         "margin_x_pct",
-        "margin_y_pct"
+        "margin_y_pct",
+        "signature_motifs"
       ],
       "properties": {
         "grid_style": {
@@ -218,6 +218,21 @@
           "type": "number",
           "minimum": 5,
           "maximum": 15
+        },
+        "signature_motifs": {
+          "type": "array",
+          "minItems": 2,
+          "description": "At least 2-3 distinctive graphic/layout motifs extracted from the reference slides (e.g., pill_badges, horizontal_dot_timeline, thin_outer_frame, asymmetric_split_list, numbered_minimal_rows).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "motif_usage_rule": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "description": "Mapping or rule explaining which content_structure_type each signature motif serves."
         }
       }
     },
@@ -253,14 +268,6 @@
             }
           }
         }
-      }
-    },
-    "signature_motifs": {
-      "type": "array",
-      "minItems": 1,
-      "description": "Distinctive visual motifs extracted from the reference slides (e.g., pill_badges, horizontal_dot_timeline, thin_outer_frame).",
-      "items": {
-        "type": "string"
       }
     },
     "image_direction": {

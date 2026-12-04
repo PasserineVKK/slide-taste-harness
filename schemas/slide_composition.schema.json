@@ -27,7 +27,7 @@
     "applied_motifs": {
       "type": "array",
       "minItems": 2,
-      "description": "At least 2 signature motifs from style_dna.json applied consistently across the composed deck.",
+      "description": "At least 2 signature motifs from style_dna.json['layout_grammar']['signature_motifs'] applied consistently across the composed deck.",
       "items": {
         "type": "string"
       }

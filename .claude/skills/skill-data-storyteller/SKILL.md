@@ -26,6 +26,22 @@ Biến dữ liệu phức tạp, nhiều nhiễu thành một câu chuyện ng�
    - Nếu dữ liệu quá dày cho 1 slide: chủ động chia thành nhiều slide trong mảng `slides[]` thay vì nhồi nhét.
    - Với `conference_pitch`, tính cả tiêu đề, nhãn và ô bảng trong giới hạn 36 từ hiển thị/slide. Ưu tiên một thông điệp chính và một hình/biểu đồ trọng tâm; chuyển chi tiết sang slide tiếp theo hoặc tài liệu kèm theo.
 
+### Kỷ luật trích xuất nội dung (Bắt buộc trước khi xuất `content_plan.json`)
+1. **Cấm ép khuôn số lượng (Anti-Forced Symmetry):**
+   - Tuyệt đối KHÔNG cắt gọt hay nhồi thêm ý để mọi slide đều có đúng 3 mục. Số lượng mục phải phản ánh đúng dữ liệu gốc (2, 3, 4, 5 hoặc dạng bảng/checklist).
+2. **Cấm tách loãng & trùng lặp ý (Anti-Dilution):**
+   - Trước khi chốt danh sách `slides[]`, rà soát toàn bộ các slide xem có 2–3 slide nào đang nói cùng một khái niệm gốc (ví dụ: cùng nói về xóa lịch sử/reset phiên) hay không. Nếu có, **bắt buộc gộp lại** thành 1 slide có chiều sâu thay vì dàn trải nhiều trang mỏng.
+3. **Giữ chiều sâu thực hành (Actionable Depth):**
+   - Không rút gọn nội dung thành câu khẩu hiệu trừu tượng 4–5 từ làm mất ý nghĩa áp dụng. Mỗi ý chính phải giữ được **điều kiện áp dụng hoặc hệ quả thực tế** (ví dụ: thay vì chỉ ghi *"Speech changes pace"*, phải ghi rõ *"Không dùng Think Aloud khi cần đo thời gian hoàn thành tác vụ"*).
+4. **Phân loại cấu trúc dữ liệu (`content_structure_type`):**
+   - Mỗi slide bắt buộc gán đúng 1 kiểu cấu trúc thay vì quy mọi thứ về `Label + 1 dòng mô tả`:
+     - `process_steps`: Quy trình có thứ tự (Bước 1 $\rightarrow$ 2 $\rightarrow$ 3)
+     - `priority_fallback`: Thứ tự ưu tiên / phương án dự phòng (Best $\rightarrow$ Fallback)
+     - `do_dont`: Đối chiếu Nên làm / Tránh làm
+     - `checklist`: Danh sách kiểm tra thực hành
+     - `taxonomy`: Phân loại lỗi / nhóm khái niệm
+     - `tradeoff`: So sánh đánh đổi (Gain vs. Trade-off + Rule)
+
 ### Xử lý trường hợp dữ liệu đầu vào thiếu Title / Summary
 Khi người dùng chỉ cung cấp danh sách $N$ ý ngang hàng mà không có tiêu đề:
 - **Ưu tiên 1 — Tổng hợp tiêu đề bao quát (Synthesize Umbrella Title):** Tự viết 1 `action_title` ngắn gọn, khách quan bao trùm **tất cả $N$ ý** (không thêm dữ kiện bịa đặt), đồng thời giữ nguyên đủ cả $N$ ý trong `blocks[]`.

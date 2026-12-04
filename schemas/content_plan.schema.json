@@ -19,6 +19,7 @@
           "slide_id",
           "action_title",
           "comparison_intent",
+          "content_structure_type",
           "blocks"
         ],
         "properties": {
@@ -59,6 +60,18 @@
               "matrix_tradeoff",
               "narrative_only"
             ]
+          },
+          "content_structure_type": {
+            "type": "string",
+            "enum": [
+              "process_steps",
+              "priority_fallback",
+              "do_dont",
+              "checklist",
+              "taxonomy",
+              "tradeoff"
+            ],
+            "description": "Explicit semantic structure type preventing forced 3-box homogenization."
           },
           "footnote": {
             "type": "string"
