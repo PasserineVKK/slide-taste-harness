@@ -24,6 +24,14 @@
         }
       }
     },
+    "applied_motifs": {
+      "type": "array",
+      "minItems": 2,
+      "description": "At least 2 signature motifs from style_dna.json applied consistently across the composed deck.",
+      "items": {
+        "type": "string"
+      }
+    },
     "deck_chrome": {
       "type": "object",
       "properties": {

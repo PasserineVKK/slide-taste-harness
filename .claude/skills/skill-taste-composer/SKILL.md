@@ -11,6 +11,10 @@ description: Sáng tạo bố cục mới phù hợp với content_plan.json nh�
 ## Quy trình thực thi
 1. **Định tuyến Bố cục theo Ngữ nghĩa & Giải trình bắt buộc (Rule 02 mục 7):**
    - Dựa vào `comparison_intent` và `blocks[]` chính của từng slide trong `content_plan.json` để chọn `archetype_id` phù hợp từ `layout_catalog` trong `style_dna.json` (tuyệt đối **không** xoay vòng tuần tự theo thứ tự `ref_slide[i]`, và không dùng archetype có `forbidden_for` chứa loại dữ liệu của slide).
+   - **Layout Diversity Cap:** Không dùng cùng một `layout_archetype` quá **2 slide liên tiếp** (slide thứ 3 phải đổi sang biến thể bố cục khác phù hợp ngữ nghĩa).
+   - **Ưu tiên Timeline / Process:** Với nội dung có thứ tự bước (`Run 1 -> Run 2`, `Observe -> Prompt -> Listen`), ưu tiên dùng archetype Timeline/Process của mẫu thay vì tách thành 3 ô hộp rời.
+   - **No Decorative Alternation:** Không tô màu nền đậm xen kẽ giữa các mục ngang hàng; chỉ dùng màu `accent` cho tối đa 1 mục trọng tâm nhất, hoặc giữ đồng nhất màu nền.
+   - **Signature Motifs (>= 2):** Bắt buộc đưa **ít nhất 2 motif** từ `style_dna.json["signature_motifs"]` vào thiết kế deck và liệt kê trong mảng `applied_motifs[]` ở root của `slide_composition.json`.
    - Nếu `layout_catalog` thiếu archetype phù hợp (ví dụ dữ liệu là biểu đồ nhưng mẫu chỉ có Cover/Hypothesis/Table): tự tổng hợp bố cục mới (ví dụ `synthesized_chart_hero`) từ các thành phần nguyên tử của `style_dna.json`:
      - 1 Chart lớn + Insight -> `split_60_40` / `synthesized_chart_hero` hoặc `top_title_hero_chart_bottom_kpis`
      - Bảng so sánh + Kết luận -> `header_takeaway_full_table`

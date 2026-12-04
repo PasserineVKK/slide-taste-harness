@@ -9,6 +9,7 @@
     "typography",
     "layout_grammar",
     "layout_catalog",
+    "signature_motifs",
     "image_direction",
     "data_taste"
   ],
@@ -252,6 +253,14 @@
             }
           }
         }
+      }
+    },
+    "signature_motifs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Distinctive visual motifs extracted from the reference slides (e.g., pill_badges, horizontal_dot_timeline, thin_outer_frame).",
+      "items": {
+        "type": "string"
       }
     },
     "image_direction": {

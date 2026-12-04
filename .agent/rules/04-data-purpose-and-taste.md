@@ -16,6 +16,7 @@ Mục tiêu: Triệt tiêu tình trạng biểu diễn số liệu phức tạp 
    - Một bảng trên slide tối đa **5 cột x 6 hàng** (tính cả header). Nếu dữ liệu thô lớn hơn, bắt buộc gom nhóm (aggregate), lấy Top N + "Khác", hoặc tách thành 2 slide.
    - Bắt buộc làm nổi bật đúng **1 hàng hoặc 1 cột trọng tâm** bằng màu nhấn (`accent`) hoặc độ đậm chữ.
    - Căn phải toàn bộ cột số, căn trái cột văn bản; chuẩn hóa đơn vị (`K`, `M`, `B`, `%`) và tối đa 1 chữ số thập phân.
-4. **Thẩm mỹ biểu đồ (Chart Taste):**
+4. **Thẩm mỹ biểu đồ & Thẻ KPI (Chart & Card Taste):**
    - Biểu đồ vẽ bằng `render_styled_chart.py` phải tắt khung thừa (`top`/`right` spines), ẩn lưới rối, dùng màu trung tính (`text_muted` / xám nhạt) cho dữ liệu nền và chỉ dùng màu `accent` từ `style_dna.json` cho điểm/cột phục vụ Takeaway.
    - Gắn trực tiếp data label cho các điểm trọng tâm thay vì bắt người xem dò mắt theo trục Y.
+   - **No Decorative Alternation:** Các thẻ KPI hoặc hàng dữ liệu ngang hàng không được tô màu nền đậm xen kẽ kiểu bàn cờ; chỉ tô `accent` cho tối đa 1 mục trọng tâm nhất hoặc giữ đồng nhất màu nền.

@@ -24,7 +24,8 @@ description: Phân tích 1 hoặc nhiều slide mẫu để trích xuất Design
    - **Image Direction:** Xác định cách slide mẫu xử lý ảnh (`full_bleed`, `framed_rounded`, `framed_sharp`, `duotone`, `monochrome`, có overlay hay không).
    - **Data Visualization Taste:** Xác định gu trình bày số liệu (nét mảnh hay đậm, ẩn trục/lưới hay không, kiểu highlight cột/hàng, kiểu typography cho số KPI lớn).
 
-3. **Chuyển mẫu thành Thư viện Archetype (`layout_catalog` — không theo thứ tự trang):**
+3. **Trích xuất Signature Motifs & Thư viện Archetype (`signature_motifs` + `layout_catalog`):**
+   - **Trích xuất `signature_motifs` (Bắt buộc):** Liệt kê rõ các hình thái thiết kế đặc trưng lặp lại của slide mẫu vào mảng `signature_motifs` trong `style_dna.json` (ví dụ: `["pill_badges", "horizontal_dot_timeline", "thin_outer_frame", "accent_left_bar"]`). Stage 3 sẽ bắt buộc tái sử dụng ít nhất 2 motif này.
    - **Cấm** lưu slide mẫu dưới dạng tuần tự `slide_1`, `slide_2`, `slide_3` để tránh việc Stage 3 lặp lại theo thứ tự máy móc.
    - Bắt buộc tách rời từng mẫu thành một tập hợp không có thứ tự trong trường `layout_catalog[]` của `style_dna.json`, mỗi phần tử gắn nhãn chức năng và ranh giới áp dụng rõ ràng (`archetype_id`, `functional_purpose`, `best_for`, `forbidden_for`):
      ```json

@@ -31,6 +31,9 @@ Mục tiêu: Học **ngữ pháp bố cục** (layout grammar) của slide mẫu
 4. **Cấm thăng cấp phần tử ngang hàng (No Peer Promotion / No List Cannibalization):**
    - Nếu dữ liệu đầu vào là một danh sách $N$ mục ngang hàng (ví dụ: 4 gạch đầu dòng cùng cấp) và **không có tiêu đề/tóm tắt đi kèm**, **CẤM TUYỆT ĐỐI** lấy mục số 1 phóng to lên làm `Title` rồi đẩy $N-1$ mục còn lại xuống làm body.
    - Bắt buộc giữ nguyên vẹn cả $N$ mục ở cùng một cấp độ hình thái (cùng cỡ chữ, cùng kiểu card/bullet).
+5. **Cấm tô màu bàn cờ vô nghĩa (No Decorative Alternation):**
+   - Không tô màu nền đậm xen kẽ giữa các mục ngang hàng (kiểu caro / checkerboard).
+   - Chỉ tô màu nhấn (`accent`) cho **tối đa 1 mục trọng tâm nhất**, hoặc giữ **đồng nhất màu nền** cho tất cả các mục ngang hàng.
 
 ## 7. Định tuyến Bố cục theo Ngữ nghĩa (Semantic Layout Routing)
 
@@ -42,5 +45,10 @@ Mục tiêu: Học **ngữ pháp bố cục** (layout grammar) của slide mẫu
 3. **Quy tắc tự tổng hợp khi mẫu thiếu Archetype (Fallback Synthesis):**
    - Nếu dữ liệu mới cần trình bày dạng **Chart** nhưng bộ slide mẫu chỉ có `Cover (A)`, `Hypothesis (B)`, `Table (C)` -> **CẤM** ép dữ liệu chart vào mẫu `B` hoặc `C`.
    - Agent bắt buộc dùng các thành phần nguyên tử từ `style_dna.json` (màu nền, cặp font, lề an toàn, khoảng trắng, kiểu card/hairline) để **tự dựng bố cục `chart_hero` mới** (ví dụ: Action Title trên cùng + Biểu đồ chiếm 60% trái + 2–3 KPI/Takeaway bên phải).
-4. **Được phép lặp lại Archetype hợp lý:**
-   - Nếu dữ liệu thô có 3 slide liên tiếp đều là biểu đồ xu hướng, agent được phép dùng bố cục `chart_hero` cho cả 3 trang (chỉ cần đảo nhẹ nhịp trái/phải để đỡ đơn điệu), không được tự ý đổi trang giữa sang bố cục Hypothesis chỉ để "cho giống nhịp A-B-C của mẫu".
+4. **Cấm lặp bố cục liên tiếp (Layout Diversity Cap):**
+   - Không được dùng cùng một `layout_archetype` quá **2 slide liên tiếp**.
+   - Nếu nội dung có từ 3 slide cùng nhóm mục đích nối tiếp nhau (ví dụ: 3 slide biểu đồ hoặc 3 slide so sánh), từ slide thứ 3 bắt buộc đổi sang biến thể bố cục khác phù hợp ngữ nghĩa (ví dụ: chuyển từ `split_chart_left` sang `top_chart_bottom_kpis`), tuyệt đối không đổi sang bố cục sai ngữ nghĩa như Hypothesis chỉ để "cho giống nhịp A-B-C của mẫu".
+5. **Ưu tiên Archetype Timeline / Process cho nội dung tuần tự:**
+   - Với nội dung có thứ tự bước (`Run 1 -> Run 2`, `Observe -> Prompt -> Listen`, quy trình hoặc lộ trình), ưu tiên dùng archetype **Timeline / Process** của mẫu (ví dụ `horizontal_dot_timeline`, `process_stepper`) thay vì tách thành 3 ô hộp rời.
+6. **Tái sử dụng Signature Motifs:**
+   - Bắt buộc áp dụng **ít nhất 2 motif** trong `style_dna.json["signature_motifs"]` xuyên suốt deck mới.
