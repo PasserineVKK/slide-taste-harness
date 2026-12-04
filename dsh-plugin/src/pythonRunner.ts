@@ -4,8 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface PythonRunOptions {
-  /** Repository root containing `tools/scripts/` and optional `.venv/`. */
-  projectRoot?: string;
+  /** Bundled package root containing `SYSTEM_PROMPT.md`, `.agent/`, and `tools/scripts/`. */
+  packageRoot?: string;
+  /** Session working directory where `workspace/` files and user `.venv/` may live. */
+  cwd?: string;
   /** Optional cancellation signal forwarded from the tool execution context. */
   signal?: AbortSignal;
   /** Execution timeout in milliseconds (default: 120000). */
@@ -15,16 +17,11 @@ export interface PythonRunOptions {
 const DEFAULT_TIMEOUT_MS = 120_000;
 
 /**
- * Resolve the Slide Taste Harness repository root from `cwd` or relative to the compiled plugin.
+ * Resolve the Slide Taste Harness package root containing `tools/scripts/`.
  */
-export function resolveProjectRoot(explicitRoot?: string): string {
+export function resolvePackageRoot(explicitRoot?: string): string {
   if (explicitRoot) {
     return path.resolve(explicitRoot);
-  }
-
-  const cwd = process.cwd();
-  if (existsSync(path.join(cwd, 'tools', 'scripts', 'measure_text_fit.py'))) {
-    return cwd;
   }
 
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
@@ -33,27 +30,62 @@ export function resolveProjectRoot(explicitRoot?: string): string {
     return candidateFromDist;
   }
 
-  return cwd;
+  const cwd = process.cwd();
+  if (existsSync(path.join(cwd, 'tools', 'scripts', 'measure_text_fit.py'))) {
+    return cwd;
+  }
+
+  return candidateFromDist;
 }
 
 /**
- * Locate the preferred Python interpreter, prioritizing the repo `.venv`.
+ * Backwards-compatible alias for `resolvePackageRoot`.
  */
-export function resolvePythonExecutables(projectRoot: string): string[] {
+export const resolveProjectRoot = resolvePackageRoot;
+
+/**
+ * Resolve the working directory for script execution (preferring session cwd if it holds workspace/ or .venv/).
+ */
+export function resolveExecutionCwd(packageRoot: string, sessionCwd?: string): string {
+  if (sessionCwd && existsSync(sessionCwd)) {
+    return path.resolve(sessionCwd);
+  }
+  const cwd = process.cwd();
+  if (existsSync(path.join(cwd, 'workspace')) || existsSync(path.join(cwd, 'tools', 'scripts'))) {
+    return cwd;
+  }
+  return packageRoot;
+}
+
+/**
+ * Locate usable Python interpreters, prioritizing `.venv` in the active cwd or package root.
+ */
+export function resolvePythonExecutables(roots: string[]): string[] {
   const candidates: string[] = [];
+  const seen = new Set<string>();
+  const add = (candidate: string) => {
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      candidates.push(candidate);
+    }
+  };
+
+  for (const root of roots) {
+    if (process.platform === 'win32') {
+      const venvWin = path.join(root, '.venv', 'Scripts', 'python.exe');
+      if (existsSync(venvWin)) add(venvWin);
+    } else {
+      const venvUnix = path.join(root, '.venv', 'bin', 'python');
+      if (existsSync(venvUnix)) add(venvUnix);
+    }
+  }
 
   if (process.platform === 'win32') {
-    const venvWin = path.join(projectRoot, '.venv', 'Scripts', 'python.exe');
-    if (existsSync(venvWin)) {
-      candidates.push(venvWin);
-    }
-    candidates.push('python', 'python3');
+    add('python');
+    add('python3');
   } else {
-    const venvUnix = path.join(projectRoot, '.venv', 'bin', 'python');
-    if (existsSync(venvUnix)) {
-      candidates.push(venvUnix);
-    }
-    candidates.push('python3', 'python');
+    add('python3');
+    add('python');
   }
 
   return candidates;
@@ -68,14 +100,13 @@ function parseJsonOutput(stdout: string): unknown {
   try {
     return JSON.parse(trimmed);
   } catch {
-    // Fallback: locate the last JSON object or array in stdout if warnings preceded it.
-    const lastBrace = trimmed.lastIndexOf('{');
     const firstBrace = trimmed.indexOf('{');
+    const lastBrace = trimmed.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace >= firstBrace) {
       try {
-        return JSON.parse(trimmed.slice(firstBrace));
+        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
       } catch {
-        // Ignore and return raw stdout below.
+        // Fall through to raw output wrapper.
       }
     }
     return { status: 'ok', raw_stdout: trimmed };
@@ -127,13 +158,17 @@ export async function runPythonScript(
   scriptArgs: string[],
   options: PythonRunOptions = {},
 ): Promise<unknown> {
-  const projectRoot = resolveProjectRoot(options.projectRoot);
-  const scriptPath = path.join(projectRoot, 'tools', 'scripts', scriptName);
+  const packageRoot = resolvePackageRoot(options.packageRoot);
+  const execCwd = resolveExecutionCwd(packageRoot, options.cwd);
+
+  const cwdScript = path.join(execCwd, 'tools', 'scripts', scriptName);
+  const pkgScript = path.join(packageRoot, 'tools', 'scripts', scriptName);
+  const scriptPath = existsSync(cwdScript) ? cwdScript : pkgScript;
   if (!existsSync(scriptPath)) {
     throw new Error(`Slide Taste Harness script not found: ${scriptPath}`);
   }
 
-  const executables = resolvePythonExecutables(projectRoot);
+  const executables = resolvePythonExecutables([execCwd, packageRoot]);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   let lastNotFoundError: unknown;
 
@@ -142,7 +177,7 @@ export async function runPythonScript(
       const { stdout, stderr } = await execFileOnce(
         pythonBin,
         [scriptPath, ...scriptArgs],
-        projectRoot,
+        execCwd,
         timeoutMs,
         options.signal,
       );

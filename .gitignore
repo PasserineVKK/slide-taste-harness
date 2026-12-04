@@ -3,7 +3,6 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
-dsh-plugin/dist/
 dsh-plugin/.turbo/
 
 # Giữ cấu trúc workspace nhưng bỏ qua file làm việc cá nhân

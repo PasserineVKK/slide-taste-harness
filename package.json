@@ -1,0 +1,49 @@
+{
+  "name": "dsh-plugin-slide-taste-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DeepSeek Harness bundle for Slide Taste Harness: 5-stage taste-driven slide generation, 7 local Python tools, and Canva MCP workflow.",
+  "main": "./dsh-plugin/dist/index.js",
+  "types": "./dsh-plugin/dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dsh-plugin/dist/index.d.ts",
+      "default": "./dsh-plugin/dist/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "dsh-plugin/dist",
+    "SYSTEM_PROMPT.md",
+    ".agent",
+    "schemas",
+    "tools",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "slides",
+    "presentation",
+    "canva"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PasserineVKK/slide-taste-harness.git"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.1-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

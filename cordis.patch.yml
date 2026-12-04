@@ -1,0 +1,4 @@
+# Slide Taste Harness bundle for DeepSeek Harness
+- insert:
+    - id: slide-taste-harness
+      name: 'dsh-plugin-slide-taste-harness'

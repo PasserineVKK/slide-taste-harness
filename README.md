@@ -56,16 +56,21 @@ Endpoint chính thức của Canva: `https://mcp.canva.com/mcp` (Streamable HTTP
 
 ## Cài đặt cho DeepSeek Harness (DSH)
 
-### Cách 1: Cài Custom Plugin (`dsh-plugin/`) — Khuyên dùng
-1. Build plugin tại thư mục gốc dự án:
-   ```bash
-   cd dsh-plugin
-   pnpm install
-   pnpm build
-   cd ..
+### Cách 1: Cài Bundle trực tiếp từ GitHub / Local — Khuyên dùng
+Repo gốc đã khai báo sẵn `package.json` (`dsh.bundle`) và `cordis.patch.yml` kèm bản build sẵn tại `dsh-plugin/dist/`:
+1. Trong **DeepSeek Harness Desktop**, mở **Plugins -> Install**, dán trực tiếp URL GitHub:
+   ```text
+   https://github.com/PasserineVKK/slide-taste-harness.git
    ```
-2. Trong DeepSeek Harness, mở **Plugins -> Experimental -> Custom plugin indexes**, trỏ tới thư mục/package `dsh-plugin/` (`dsh-plugin-slide-taste-harness`) để kích hoạt.
-3. Gọi `@slide-taste-harness` trong khung chat để nạp toàn bộ `SYSTEM_PROMPT.md`, 5 rules, 4 skills và 6 local tools.
+   Hoặc cài bằng CLI:
+   ```bash
+   dsh plugin add https://github.com/PasserineVKK/slide-taste-harness.git
+   ```
+2. *(Nếu bạn sửa mã TypeScript trong `dsh-plugin/src/`)* chạy lại build tại thư mục `dsh-plugin/`:
+   ```bash
+   cd dsh-plugin && pnpm install && pnpm build && cd ..
+   ```
+3. Kích hoạt plugin `dsh-plugin-slide-taste-harness` — agent tự động nạp `SYSTEM_PROMPT.md`, 7 rules, 4 skills và 7 local tools.
 
 ### Cách 2: Kết nối qua `dsh-mcp-client` (Không cần build TypeScript)
 1. Cài thêm thư viện MCP cho `.venv`:
